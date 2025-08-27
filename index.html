@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Player Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(45deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .selection-area {
+            padding: 40px;
+            background: #f8f9ff;
+        }
+
+        .player-selectors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .selector-group {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .selector-group:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .selector-group h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .selector-group h3::before {
+            content: "🏏";
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .compare-btn {
+            display: block;
+            width: 200px;
+            margin: 0 auto;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .compare-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .comparison-area {
+            padding: 40px;
+            display: none;
+        }
+
+        .player-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .player-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .player-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+        }
+
+        .player-card.player1 {
+            border-top: 5px solid #e53e3e;
+        }
+
+        .player-card.player2 {
+            border-top: 5px solid #38a169;
+        }
+
+        .player-header {
+            padding: 25px;
+            text-align: center;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        }
+
+        .player-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .player-role {
+            color: #718096;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .stats-table th,
+        .stats-table td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stats-table th {
+            background: #f8f9ff;
+            font-weight: 600;
+            color: #4a5568;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-table td {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #2d3748;
+        }
+
+        .comparison-table {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-table h3 {
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px;
+            margin: 0;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .comparison-stats {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-stats th {
+            background: #f8f9ff;
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #4a5568;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .comparison-stats td {
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .stat-category {
+            background: #f8f9ff !important;
+            font-weight: 600;
+            color: #4a5568;
+            text-align: left !important;
+        }
+
+        .better-stat {
+            background: rgba(56, 161, 105, 0.1);
+            color: #2f855a;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .player-selectors,
+            .player-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .comparison-stats th,
+            .comparison-stats td {
+                padding: 10px 8px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏏 Cricket Legends Comparison</h1>
+            <p>Compare the greatest cricketers of all time</p>
+        </div>
+
+        <div class="selection-area">
+            <div class="player-selectors">
+                <div class="selector-group">
+                    <h3>Player 1</h3>
+                    <select id="player1Select">
+                        <option value="">Select a player...</option>
+                        <option value="sachin">Sachin Tendulkar</option>
+                        <option value="virat">Virat Kohli</option>
+                        <option value="dhoni">MS Dhoni</option>
+                        <option value="rohit">Rohit Sharma</option>
+                        <option value="dravid">Rahul Dravid</option>
+                    </select>
+                </div>
+                <div class="selector-group">
+                    <h3>Player 2</h3>
+                    <select id="player2Select">
+                        <option value="">Select a player...</option>
+                        <option value="sachin">Sachin Tendulkar</option>
+                        <option value="virat">Virat Kohli</option>
+                        <option value="dhoni">MS Dhoni</option>
+                        <option value="rohit">Rohit Sharma</option>
+                        <option value="dravid">Rahul Dravid</option>
+                    </select>
+                </div>
+            </div>
+            <button class="compare-btn" onclick="comparePlayersFunction()">Compare Players</button>
+        </div>
+
+        <div class="comparison-area" id="comparisonArea">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Loading player data...</p>
+            </div>
+            <div id="comparisonResults" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Dummy cricket data (replace with API calls later)
+        const cricketData = {
+            sachin: {
+                name: "Sachin Tendulkar",
+                role: "Right-hand Batsman",
+                stats: {
+                    "Test Matches": "200",
+                    "Test Runs": "15,921",
+                    "Test Average": "53.78",
+                    "Test Centuries": "51",
+                    "ODI Matches": "463",
+                    "ODI Runs": "18,426",
+                    "ODI Average": "44.83",
+                    "ODI Centuries": "49",
+                    "Total Runs": "34,357",
+                    "Total Centuries": "100",
+                    "Highest Score": "248*"
+                }
+            },
+            virat: {
+                name: "Virat Kohli",
+                role: "Right-hand Batsman",
+                stats: {
+                    "Test Matches": "117",
+                    "Test Runs": "8,848",
+                    "Test Average": "49.15",
+                    "Test Centuries": "29",
+                    "ODI Matches": "295",
+                    "ODI Runs": "13,848",
+                    "ODI Average": "58.18",
+                    "ODI Centuries": "50",
+                    "Total Runs": "26,065",
+                    "Total Centuries": "80",
+                    "Highest Score": "254*"
+                }
+            },
+            dhoni: {
+                name: "MS Dhoni",
+                role: "Wicket-keeper Batsman",
+                stats: {
+                    "Test Matches": "90",
+                    "Test Runs": "4,876",
+                    "Test Average": "38.09",
+                    "Test Centuries": "6",
+                    "ODI Matches": "350",
+                    "ODI Runs": "10,773",
+                    "ODI Average": "50.57",
+                    "ODI Centuries": "10",
+                    "Total Runs": "17,266",
+                    "Total Centuries": "16",
+                    "Highest Score": "224"
+                }
+            },
+            rohit: {
+                name: "Rohit Sharma",
+                role: "Right-hand Batsman",
+                stats: {
+                    "Test Matches": "67",
+                    "Test Runs": "4,301",
+                    "Test Average": "46.54",
+                    "Test Centuries": "11",
+                    "ODI Matches": "265",
+                    "ODI Runs": "10,866",
+                    "ODI Average": "49.27",
+                    "ODI Centuries": "31",
+                    "Total Runs": "18,360",
+                    "Total Centuries": "47",
+                    "Highest Score": "264"
+                }
+            },
+            dravid: {
+                name: "Rahul Dravid",
+                role: "Right-hand Batsman",
+                stats: {
+                    "Test Matches": "164",
+                    "Test Runs": "13,288",
+                    "Test Average": "52.31",
+                    "Test Centuries": "36",
+                    "ODI Matches": "344",
+                    "ODI Runs": "10,889",
+                    "ODI Average": "39.16",
+                    "ODI Centuries": "12",
+                    "Total Runs": "24,177",
+                    "Total Centuries": "48",
+                    "Highest Score": "270"
+                }
+            }
+        };
+
+        function comparePlayersFunction() {
+            const player1Id = document.getElementById('player1Select').value;
+            const player2Id = document.getElementById('player2Select').value;
+
+            if (!player1Id || !player2Id) {
+                alert('Please select both players to compare!');
+                return;
+            }
+
+            if (player1Id === player2Id) {
+                alert('Please select different players to compare!');
+                return;
+            }
+
+            const comparisonArea = document.getElementById('comparisonArea');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('comparisonResults');
+
+            // Show loading
+            comparisonArea.style.display = 'block';
+            loading.style.display = 'block';
+            results.style.display = 'none';
+
+            // Simulate API call delay
+            setTimeout(() => {
+                const player1 = cricketData[player1Id];
+                const player2 = cricketData[player2Id];
+
+                results.innerHTML = generateComparisonHTML(player1, player2);
+                
+                loading.style.display = 'none';
+                results.style.display = 'block';
+            }, 1500);
+        }
+
+        function generateComparisonHTML(player1, player2) {
+            return `
+                <div class="player-comparison">
+                    <div class="player-card player1">
+                        <div class="player-header">
+                            <div class="player-name">${player1.name}</div>
+                            <div class="player-role">${player1.role}</div>
+                        </div>
+                        <table class="stats-table">
+                            ${Object.entries(player1.stats).map(([key, value]) => `
+                                <tr>
+                                    <th>${key}</th>
+                                    <td><span class="stat-value">${value}</span></td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    </div>
+
+                    <div class="player-card player2">
+                        <div class="player-header">
+                            <div class="player-name">${player2.name}</div>
+                            <div class="player-role">${player2.role}</div>
+                        </div>
+                        <table class="stats-table">
+                            ${Object.entries(player2.stats).map(([key, value]) => `
+                                <tr>
+                                    <th>${key}</th>
+                                    <td><span class="stat-value">${value}</span></td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    </div>
+                </div>
+
+                <div class="comparison-table">
+                    <h3>Head-to-Head Comparison</h3>
+                    <table class="comparison-stats">
+                        <thead>
+                            <tr>
+                                <th>Statistic</th>
+                                <th>${player1.name}</th>
+                                <th>${player2.name}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${generateComparisonRows(player1, player2)}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function generateComparisonRows(player1, player2) {
+            const rows = [];
+            const stats = Object.keys(player1.stats);
+
+            stats.forEach(stat => {
+                const val1 = player1.stats[stat];
+                const val2 = player2.stats[stat];
+                
+                // Convert to numbers for comparison (remove commas and other characters)
+                const num1 = parseFloat(val1.replace(/[^\d.-]/g, ''));
+                const num2 = parseFloat(val2.replace(/[^\d.-]/g, ''));
+                
+                let class1 = '';
+                let class2 = '';
+                
+                if (!isNaN(num1) && !isNaN(num2)) {
+                    if (num1 > num2) {
+                        class1 = 'better-stat';
+                    } else if (num2 > num1) {
+                        class2 = 'better-stat';
+                    }
+                }
+
+                rows.push(`
+                    <tr>
+                        <td class="stat-category">${stat}</td>
+                        <td class="${class1}">${val1}</td>
+                        <td class="${class2}">${val2}</td>
+                    </tr>
+                `);
+            });
+
+            return rows.join('');
+        }
+
+        // Set default selections for demo
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('player1Select').value = 'sachin';
+            document.getElementById('player2Select').value = 'virat';
+        });
+    </script>
+</body>
+</html>
+
